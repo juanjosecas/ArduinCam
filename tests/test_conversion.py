@@ -54,3 +54,10 @@ def test_empty(tmp_path: Path, tools: FFmpegTools) -> None:
     with pytest.raises(ValueError):
         convert_video(source, destination, tools)
     assert not destination.exists()
+
+
+def test_mp4(recording: Path, tools: FFmpegTools) -> None:
+    result = convert_video(recording, recording.with_suffix(".mp4"), tools)
+    assert result.info.frames == 15
+    assert result.info.codec == "h264"
+    assert any("lossy" in warning for warning in result.warnings)
